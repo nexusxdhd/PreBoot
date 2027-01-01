@@ -19,6 +19,7 @@
  */
 #pragma GCC visibility push(hidden)
 #include "ntbsod-syms.h"
+#include "bugnames.h"     /* in vista\kernel, shared with the Vista to 11 version */
 
 typedef unsigned char  UCHAR;
 typedef unsigned short USHORT;
@@ -51,7 +52,6 @@ volatile long NtKSym[K_COUNT] = { 1 };
 #define InbvSolidColorFill(a,b,c,d,e) ((void  (NTAPI *)(ULONG, ULONG, ULONG, ULONG, ULONG))KADDR(K_InbvSolidColorFill))(a,b,c,d,e)
 #define KeSprintf                     ((int (*)(char *, const char *, ...))KADDR(K_Sprintf))
 #define MmIsAddressValid(p)           ((UCHAR (NTAPI *)(const void *))KADDR(K_MmIsAddressValid))(p)
-#define KeGetBugMessageText(i,o)      ((UCHAR (NTAPI *)(ULONG, void *))KADDR(K_KeGetBugMessageText))(i,o)
 #define IatKeGetCurrentIrql           (*(UCHAR (NTAPI **)(void))KADDR(K_IatKeGetCurrentIrql))   /* HAL import slot */
 #define NtBuildNumber                 (*(volatile ULONG *)KADDR(K_NtBuildNumber))
 #define KeLoaderBlock                 (*(LIST_ENTRY * volatile *)KADDR(K_KeLoaderBlock))        /* LoadOrderListHead first */
@@ -122,7 +122,7 @@ static void DriverTable(void)
 
 static void StackDump(ULONG *sp)
 {
-    char buf[64], name[32];
+    char buf[96], name[32];
     ULONG *p, *top = sp + 0x800;
     ULONG thread, initial;
     int rows = 0, i;
@@ -152,6 +152,18 @@ static void StackDump(ULONG *sp)
     }
 }
 
+/* The NT name of the STOP code. The kernel's own text is a sentence for some codes ("The end-user manually
+ * generated the crashdump."), which NT 4 never showed. Leaves the cursor on the line. */
+static void BugName(ULONG code)
+{
+    const char *p;
+    for (p = BugNames; p[2]; ) {
+        if (code == (((ULONG)(UCHAR)p[1] << 8) | (UCHAR)p[0])) { InbvDisplayString(p + 2); return; }
+        for (p += 2; *p; p++) ;
+        p++;
+    }
+}
+
 /* Returns where KeBugCheck2 resumes (its callbacks / crash dump). */
 void *NtBsodDisplay(ULONG *sp)
 {
@@ -162,7 +174,7 @@ void *NtBsodDisplay(ULONG *sp)
     KeSprintf(buf, "\n*** STOP: 0x%08lX (0x%08lX,0x%08lX,0x%08lX,0x%08lX)\n",
               KiBugCheckData[0], KiBugCheckData[1], KiBugCheckData[2], KiBugCheckData[3], KiBugCheckData[4]);
     InbvDisplayString(buf);
-    KeGetBugMessageText(KiBugCheckData[0], 0);              /* name; leaves the cursor on its line */
+    BugName(KiBugCheckData[0] & 0xEFFFFFFF);               /* bit 28 = driver fault already analysed */
 
     __asm__ volatile ("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(0));
     v[0] = b; v[1] = d; v[2] = c; v[3] = 0;

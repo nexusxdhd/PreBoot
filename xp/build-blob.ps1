@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $obj = "$out\ntbsod.o"
 & "$llvm\clang.exe" --target=i686-unknown-none-elf -march=i686 -mno-sse -mno-sse2 -mno-mmx -O2 -fPIC `
     -ffreestanding -fno-builtin -fno-stack-protector -fno-asynchronous-unwind-tables -fno-jump-tables `
-    -I $PSScriptRoot -c "$PSScriptRoot\ntbsod.c" -o $obj
+    -I $PSScriptRoot -I (Join-Path (Split-Path $PSScriptRoot) 'vista\kernel') -c "$PSScriptRoot\ntbsod.c" -o $obj
 if ($LASTEXITCODE) { throw 'compile failed' }
 
 function Link-Blob([int64]$base, [string]$file, [string]$fmt) {

@@ -217,6 +217,15 @@ $S.SosForce, $S.NoGuiForce).
   14222F,142269; xp-ntoskrnl 1CA3DC / 1CA397; xp-ntkrnlpa 1AE70F / 1AE6C4; ntkrnlmp 1D98A1 / 1D985C.
 Seen with /noguiboot and no /sos on both 2000 and XP.
 
+## STOP name line (2027-01-01)
+Always the NT name from `vista\kernel\bugnames.h`, no longer KeGetBugMessageText (still located by the finder, as an anchor).
+Unknown codes print nothing. The blob is 2B98h bytes now.
+- 2000 RTM (2ktest copy, clean install) and XP SP3 (copy of `Windows XP`, installed over the earlier version): install, restart,
+  STOP 0xE2 from the desktop with dump, normal kernels. Kernels byte-identical to `patch-ntbsod.ps1`.
+- The PAE kernels of both and XP's multiprocessor ones were only patched as files. Shutdown, hibernation and uninstall not rerun.
+- The `XP Vanilla` VM does not start as a copy, before any patch: use `Windows XP` (it is saved hibernated: choose "Delete
+  restoration data" in the copy).
+
 ## Not tested / remaining
 - Other 2000 service packs, XP RTM/SP1/SP2, multiprocessor kernels, real hardware.
 - XP resume from hibernate with the current build (see the trap above).

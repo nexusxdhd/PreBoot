@@ -232,6 +232,7 @@ Since Windows 8 both text services print on a console of the graphics start-up s
 - No dump: CrashDumpEnabled=0, LogEvent=0 and SendAlert=0.
 - Never power the VM off right after changing files in it; shut it down.
 
-## Known issue in the 2000/XP code
-`xp\ntbsod.c` StackDump formats a 70-byte line into `buf[64]`. No visible effect in any test so far. Fixed here,
-NOT fixed in the shipped PreBoot-2000-XP.exe. 2000/XP also still print the kernel's own text for the name line.
+## 2000/XP STOP text (fixed 2027-01-01, user request)
+2000/XP printed the kernel's own text on the name line, a sentence for some codes. `xp\ntbsod.c` now uses `bugnames.h` from
+here as well (`xp\build-blob.ps1` has the include path). StackDump's `buf[64]`, too small for its 70-byte line, is now 96.
+See "STOP name line" in `2k\NOTES.md` for the tests.

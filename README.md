@@ -28,8 +28,8 @@ build 1773): at startup, on a crash, at shutdown and while hibernating.
 
 - **Startup:** the version, processor and memory lines in text mode instead of the logo. They always show, with
   no boot options needed.
-- **STOP screen:** the code, the processor line, the list of loaded drivers and a stack dump, as on NT 4. From
-  Vista on, the error also gets its NT name, such as `MANUALLY_INITIATED_CRASH`. Crash dumps are still written.
+- **STOP screen:** the code, its NT name such as `MANUALLY_INITIATED_CRASH`, the processor line, the list of loaded
+  drivers and a stack dump, as on NT 4. Crash dumps are still written.
 - **Hibernation:** "Temporary hiber status" with a live percentage.
 - **Shutdown:** "The system may be powered off now". You only see it if the PC doesn't turn itself off.
 - **Disk check and other native programs:** on Windows 8.1, 10 and 11 their text shows on the same screen.
@@ -98,9 +98,9 @@ characters on the screen in text mode.
 
 | Folder | What it is |
 | --- | --- |
-| `xp/` | Screen code and startup driver for XP, and the installer for 2000 and XP |
+| `xp/` | Screen code for 2000 and XP, startup driver for XP, and the installer for both |
 | `2k/` | The startup driver for 2000, and the scripts that find the places to patch |
-| `vista/kernel/` | Screen code for Vista to 11 |
+| `vista/kernel/` | Screen code for Vista to 11, and the table of NT names, which 2000 and XP use too |
 | `vista/bootvid/` | Text-mode boot video driver for Vista to 11, based on ReactOS |
 | `vista/installer/` | The 32-bit and 64-bit installers, with a patcher for each kernel family |
 | `vista/test/nsh/` | A small native shell used for testing |
