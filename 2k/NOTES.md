@@ -123,10 +123,10 @@ to the shipped xp finder (no regression). Compiler-variant tolerances added for 
 SCOPE: Server 2003 NOT supported (won't work, per user). Pre-reset Longhorn 4093 = nt51, UNVERIFIED.
 Corpus still missing for full validation: 2000 SP4, XP RTM/SP1/SP2, Longhorn 4093.
 
-## INSTALLER: NT4Patch.exe is the only one, for 2000 AND XP
-`xp\installer\build-installer.ps1` builds NT4Patch.exe + .iso. NT4Style is no longer used or built
+## INSTALLER: PreBoot-2000-XP.exe is the only one, for 2000 AND XP
+`xp\installer\build-installer.ps1` builds PreBoot-2000-XP.exe + .iso. NT4Style is no longer used or built
 (`nt4style.c` and `payload.s` are kept for reference only). `ntpatch.h` is the C port of
-`find-kernel-sites.ps1` + `patch-ntbsod.ps1`; change both together. NT4Patch patches the kernels that
+`find-kernel-sites.ps1` + `patch-ntbsod.ps1`; change both together. PreBoot-2000-XP patches the kernels that
 are installed and picks the bootvid from the kernel file's build: 2195 -> bootvid-2k, 2600 and up ->
 the XP one, anything else is refused with nothing changed.
 - `/patchfile` output is byte-identical to the scripts on 2k-ntoskrnl, 2k-ntkrnlpa, xp-ntoskrnl,
@@ -220,4 +220,4 @@ Seen with /noguiboot and no /sos on both 2000 and XP.
 ## Not tested / remaining
 - Other 2000 service packs, XP RTM/SP1/SP2, multiprocessor kernels, real hardware.
 - XP resume from hibernate with the current build (see the trap above).
-- Longhorn 4093: NT4Patch refuses it for now.
+- Longhorn 4093: PreBoot-2000-XP refuses it for now.

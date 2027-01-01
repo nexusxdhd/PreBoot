@@ -1,5 +1,5 @@
 /*
- * x64 half of ntpatch6.h (included by it for NT4Vista7x64.exe): Windows Vista (build 6000-6002) and Windows 7 (7600-7601) x64 kernels.
+ * x64 half of ntpatch6.h (included by it for PreBoot-Vista-11-x64.exe): Windows Vista (build 6000-6002) and Windows 7 (7600-7601) x64 kernels.
  * C version of kernel\patch-kernel64.ps1: same patterns, same edits, byte-identical output.
  */
 #include "x64/ntbsod-layout.h"
@@ -196,7 +196,7 @@ static BYTE *PatchKernel(const BYTE *in, DWORD size, DWORD *osize)
     if (!(b = Alloc(size + (BLOB64_LEN > BLOB8_LEN ? BLOB64_LEN : BLOB8_LEN) + 0x1000))) FAIL("out of memory");
     memcpy(b, in, size);
     if (!OpenPe(p, b, size)) FAIL("not a Windows kernel");
-    if (!p->x64) FAIL("this is a 32-bit kernel, which needs NT4Vista7.exe");
+    if (!p->x64) FAIL("this is a 32-bit kernel, which needs PreBoot-Vista-10-x86.exe");
     if (HasSection(p, ".ntbsod")) FAIL("already patched");
     build = KernelBuild(b, size);
     if (IsNt8(build)) return PatchKernel8(p, build, osize);

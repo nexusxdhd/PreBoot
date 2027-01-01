@@ -1,5 +1,5 @@
-# Builds NT4Vista7.exe (32-bit Windows Vista, 7, 8.1 and 10) and NT4Vista7x64.exe (64-bit), separate from the 2000/XP
-# NT4Patch.exe, and an .iso of each, plus the source of the GPL boot video driver that has to go with it.
+# Builds PreBoot-Vista-10-x86.exe (32-bit Windows Vista, 7, 8.1 and 10) and PreBoot-Vista-11-x64.exe (64-bit), separate from the 2000/XP
+# PreBoot-2000-XP.exe, and an .iso of each, plus the source of the GPL boot video driver that has to go with it.
 param([string]$OutDir = "$PSScriptRoot\out")
 $ErrorActionPreference = 'Stop'
 $llvm  = 'C:\Program Files\LLVM\bin'
@@ -92,10 +92,10 @@ foreach ($d in 'kernel32', 'advapi32') {
 }
 Push-Location $obj
 try { & "$llvm\llvm-rc.exe" /FO "$obj\app.res" "$obj\app.rc" | Out-Null; if ($LASTEXITCODE) { throw 'rc failed' } } finally { Pop-Location }
-# NT4Vista7.exe is linked for 5.00, so that Windows 2000 and XP start it and show which patcher to use
+# PreBoot-Vista-10-x86.exe is linked for 5.00, so that Windows 2000 and XP start it and show which patcher to use
 $common = '-O2', '-ffreestanding', '-fno-builtin', '-fno-stack-protector', '-mno-stack-arg-probe', '-Wall', '-Wno-unused-function', '-Wno-unused-variable'
-$b32 = @{ Name = 'NT4Vista7'; Payload = 'payload'; Target = '--target=i686-pc-windows-msvc'; Cc = '-march=i686', '-mno-sse', '-mno-mmx'; Machine = 'x86'; Os = '5.00'; Lib = ''; Link = @('/safeseh:no') }
-$b64 = @{ Name = 'NT4Vista7x64'; Payload = 'payload64'; Target = '--target=x86_64-pc-windows-msvc'; Cc = @('-DNT4_X64'); Machine = 'x64'; Os = '5.02'; Lib = '64'; Link = @() }
+$b32 = @{ Name = 'PreBoot-Vista-10-x86'; Payload = 'payload'; Target = '--target=i686-pc-windows-msvc'; Cc = '-march=i686', '-mno-sse', '-mno-mmx'; Machine = 'x86'; Os = '5.00'; Lib = ''; Link = @('/safeseh:no') }
+$b64 = @{ Name = 'PreBoot-Vista-11-x64'; Payload = 'payload64'; Target = '--target=x86_64-pc-windows-msvc'; Cc = @('-DNT4_X64'); Machine = 'x64'; Os = '5.02'; Lib = '64'; Link = @() }
 foreach ($e in $b32, $b64) {
     $n = $e.Name; $cc = $e.Cc; $ln = $e.Link
     & "$llvm\clang.exe" $e.Target @cc @common -I $xpi -I "$vista\kernel" -I "$vista\kernel\out" -c "$PSScriptRoot\nt4vista.c" -o "$obj\$n.obj"
@@ -112,7 +112,7 @@ $src = "$obj\bootvid-source"
 if (Test-Path $src) { Remove-Item $src -Recurse -Force }
 New-Item -ItemType Directory $src | Out-Null
 Get-ChildItem "$vista\bootvid" | ? Name -ne 'out' | Copy-Item -Destination $src -Recurse
-Compress-Archive "$src\*" "$OutDir\NT4Vista7-bootvid-source.zip" -Force
+Compress-Archive "$src\*" "$OutDir\PreBoot-bootvid-source.zip" -Force
 
 # ISOs for virtual machines
 if (-not ('IsoOut' -as [type])) {
@@ -120,11 +120,11 @@ if (-not ('IsoOut' -as [type])) {
 public static class IsoOut { public static void Save(object s, string path, int block, int blocks) {
     IStream i = (IStream)s; byte[] b = new byte[block]; using (FileStream o = File.Create(path)) while (blocks-- > 0) { i.Read(b, block, IntPtr.Zero); o.Write(b, 0, block); } } }'
 }
-foreach ($n in 'NT4Vista7', 'NT4Vista7x64') {
+foreach ($n in 'PreBoot-Vista-10-x86', 'PreBoot-Vista-11-x64') {
     $stage = "$obj\iso"; if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }; New-Item -ItemType Directory -Force $stage | Out-Null
-    Copy-Item "$OutDir\$n.exe", "$OutDir\NT4Vista7-bootvid-source.zip" $stage -Force
+    Copy-Item "$OutDir\$n.exe", "$OutDir\PreBoot-bootvid-source.zip" $stage -Force
     $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
-    $fsi.FileSystemsToCreate = 3; $fsi.VolumeName = $n.ToUpper()
+    $fsi.FileSystemsToCreate = 3; $fsi.VolumeName = if ($n -match 'x64') { 'PREBOOT_X64' } else { 'PREBOOT_X86' }
     $fsi.Root.AddTree($stage, $false)
     $img = $fsi.CreateResultImage()
     [IsoOut]::Save($img.ImageStream, "$OutDir\$n.iso", $img.BlockSize, $img.TotalBlocks)

@@ -272,7 +272,7 @@ static BYTE *PatchKernel(const BYTE *in, DWORD size, DWORD *osize)
     if (!(b = Alloc(size + blob + 0x1000))) FAIL("out of memory");
     memcpy(b, in, size);
     if (!OpenPe(p, b, size)) FAIL("not a Windows kernel");
-    if (p->x64) FAIL("this is a 64-bit kernel, which needs NT4Vista7x64.exe");
+    if (p->x64) FAIL("this is a 64-bit kernel, which needs PreBoot-Vista-11-x64.exe");
     if (HasSection(p, ".ntbsod")) FAIL("already patched");
     build = KernelBuild(b, size);
     if (IsNt8(build)) return PatchKernel8(in, size, osize, build);

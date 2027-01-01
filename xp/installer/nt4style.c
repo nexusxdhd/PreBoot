@@ -2,7 +2,7 @@
  * NT4Style.exe - installs the NT 4 / NT 5.0-1773 style boot, bugcheck, shutdown and
  * hibernate screens on Windows XP SP3 (x86). Single file: the patched ntoskrnl.exe and
  * the text-mode bootvid.dll are embedded (payload.s). Only for PCs whose ntoskrnl.exe is
- * the exact XP SP3 5.1.2600.5512 uniprocessor kernel (NT4Patch.exe patches any kernel).
+ * the exact XP SP3 5.1.2600.5512 uniprocessor kernel (PreBoot-2000-XP.exe patches any kernel).
  *
  *   NT4Style.exe              interactive menu
  *   NT4Style.exe /install     install   (unsupported kernel: /y = boot screen only,
@@ -43,7 +43,7 @@ static int Install(void)
         Print("  kernel: this ntoskrnl.exe is not the XP SP3 5.1.2600.5512 uniprocessor\r\n"
               "          kernel (size "); PrintHex(size); Print(", crc "); PrintHex(crc); Print(").\r\n"
               "          It may be another service pack, a hotfixed kernel or a\r\n"
-              "          multiprocessor kernel. NT4Patch.exe can patch it instead.\r\n");
+              "          multiprocessor kernel. PreBoot-2000-XP.exe can patch it instead.\r\n");
         if (Force) mode = 2;
         else if (AssumeYes) mode = 1;
         else if (Interactive) {

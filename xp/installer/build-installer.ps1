@@ -1,5 +1,5 @@
-﻿# Builds NT4Patch.exe (Windows 2000 and XP: patches whatever kernels the PC has, renaming the
-# originals) and NT4Patch.iso (the same file, for VMs and CDs) into $OutDir.
+﻿# Builds PreBoot-2000-XP.exe (Windows 2000 and XP: patches whatever kernels the PC has, renaming the
+# originals) and PreBoot-2000-XP.iso (the same file, for VMs and CDs) into $OutDir.
 # Rebuilds the blob and both bootvids first. NT4Style.exe is retired: nt4style.c and payload.s
 # are kept for reference only.
 param([string]$OutDir = (Join-Path (Split-Path $PSScriptRoot) 'out\installer-out'))
@@ -25,21 +25,21 @@ $lf = @('/nologo', '/subsystem:console,5.00', '/osversion:5.00', '/entry:Entry',
 if ($LASTEXITCODE) { throw 'compile nt4patch failed' }
 & "$llvm\clang.exe" --target=i686-pc-windows-msvc -c "$PSScriptRoot\payload-patch.s" -I "$xp\out" -I "$w2k\out" -o "$obj\payload-patch.obj"
 if ($LASTEXITCODE) { throw 'payload-patch assemble failed' }
-& "$llvm\lld-link.exe" @lf "/out:$OutDir\NT4Patch.exe" "$obj\nt4patch.obj" "$obj\payload-patch.obj" "$obj\kernel32.lib"
-if ($LASTEXITCODE) { throw 'link NT4Patch failed' }
+& "$llvm\lld-link.exe" @lf "/out:$OutDir\PreBoot-2000-XP.exe" "$obj\nt4patch.obj" "$obj\payload-patch.obj" "$obj\kernel32.lib"
+if ($LASTEXITCODE) { throw 'link failed' }
 
 # ISO (IMAPI2, built into Windows)
-$stage = "$obj\iso"; New-Item -ItemType Directory -Force $stage | Out-Null
-Copy-Item "$OutDir\NT4Patch.exe" $stage -Force
+$stage = "$obj\iso"; if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }; New-Item -ItemType Directory -Force $stage | Out-Null
+Copy-Item "$OutDir\PreBoot-2000-XP.exe" $stage -Force
 if (-not ('IsoOut' -as [type])) {
     Add-Type 'using System; using System.IO; using System.Runtime.InteropServices.ComTypes;
 public static class IsoOut { public static void Save(object s, string path, int block, int blocks) {
     IStream i = (IStream)s; byte[] b = new byte[block]; using (FileStream o = File.Create(path)) while (blocks-- > 0) { i.Read(b, block, IntPtr.Zero); o.Write(b, 0, block); } } }'
 }
 $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
-$fsi.FileSystemsToCreate = 3; $fsi.VolumeName = 'NT4PATCH'          # ISO 9660 + Joliet
+$fsi.FileSystemsToCreate = 3; $fsi.VolumeName = 'PREBOOT_XP'        # ISO 9660 + Joliet
 $fsi.Root.AddTree($stage, $false)
 $img = $fsi.CreateResultImage()
-[IsoOut]::Save($img.ImageStream, "$OutDir\NT4Patch.iso", $img.BlockSize, $img.TotalBlocks)
+[IsoOut]::Save($img.ImageStream, "$OutDir\PreBoot-2000-XP.iso", $img.BlockSize, $img.TotalBlocks)
 
-Get-ChildItem $OutDir -Filter NT4Patch.* | % { "built $($_.FullName) ($($_.Length) bytes)" }
+Get-ChildItem $OutDir -Filter PreBoot-2000-XP.* | % { "built $($_.FullName) ($($_.Length) bytes)" }

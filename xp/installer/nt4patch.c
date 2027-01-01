@@ -1,5 +1,5 @@
 /*
- * NT4Patch.exe - NT 4 / NT 5.0-1773 style boot, STOP, shutdown and hibernate screens for
+ * PreBoot-2000-XP.exe - NT 4 / NT 5.0-1773 style boot, STOP, shutdown and hibernate screens for
  * Windows 2000 and XP, patching the PC's own kernels instead of shipping one.
  *
  * Install: for ntoskrnl.exe and ntkrnlpa.exe (whichever exist; on multiprocessor PCs these
@@ -10,11 +10,11 @@
  * default entry gets /sos.
  * Uninstall renames the originals back.
  *
- *   NT4Patch.exe                      interactive menu
- *   NT4Patch.exe /install [/y]        install (/y: if a kernel cannot be patched, install
+ *   PreBoot-2000-XP.exe                      interactive menu
+ *   PreBoot-2000-XP.exe /install [/y]        install (/y: if a kernel cannot be patched, install
  *                                     only the text-mode boot screen without asking)
- *   NT4Patch.exe /uninstall           put the original files back
- *   NT4Patch.exe /patchfile IN OUT    patch the kernel file IN into OUT (changes nothing else)
+ *   PreBoot-2000-XP.exe /uninstall           put the original files back
+ *   PreBoot-2000-XP.exe /patchfile IN OUT    patch the kernel file IN into OUT (changes nothing else)
  */
 #include "common.h"
 #include "ntpatch.h"
@@ -167,7 +167,7 @@ static int PatchFile(const CHAR *cmd)
         else while (*cmd && *cmd != ' ') *d++ = *cmd++;
         *d = 0;
     }
-    if (!in[0] || !out[0]) { Print("usage: NT4Patch.exe /patchfile IN OUT\r\n"); return 1; }
+    if (!in[0] || !out[0]) { Print("usage: PreBoot-2000-XP.exe /patchfile IN OUT\r\n"); return 1; }
     if (!(b = ReadAll(in, &size))) { Fail("could not read", in); return 1; }
     if (!(r = PatchKernel(b, size, &osize, &S))) { Print("cannot patch "); Print(in); Print(": "); Print(PatchError); Print("\r\n"); return 1; }
     if (!WriteAll(out, r, osize)) { Fail("could not write", out); return 1; }
@@ -182,13 +182,15 @@ void WINAPI Entry(void)
     int rc = 1, family;
     CHAR choice;
 
-    Print("NT 4 Style kernel patcher for Windows 2000 and XP - NT 4 / NT 5.0 build 1773\r\n"
-          "boot, STOP, shutdown and hibernate screens\r\n\r\n");
+    Print("PreBoot for 32-bit Windows 2000 and XP\r\n"
+          "NT 4 / NT 5.0 build 1773 boot, STOP, shutdown and hibernate screens\r\n\r\n");
     family = WindowsFamily(&name);
     if (family == FAMILY_VISTA7 || family == FAMILY_8TO11 || !IsWindows2000OrXP()) {
         if (family == FAMILY_VISTA7 || family == FAMILY_8TO11) {
             Print("This PC runs "); Print(name); Print(". This patcher is only for Windows 2000 and XP.\r\n"
-                  "Please run the correct version instead: NT4Vista7.exe (Vista, 7, 8, 10, 11).\r\n"
+                  "Please run the correct version instead:\r\n"
+                  "  32-bit Windows: PreBoot-Vista-10-x86.exe\r\n"
+                  "  64-bit Windows: PreBoot-Vista-11-x64.exe\r\n"
                   "Nothing was changed.\r\n");
         } else Print("This installer is for Windows 2000 and XP (32-bit) only. Nothing was changed.\r\n");
         /* started by double-click: keep the window open */
@@ -203,7 +205,7 @@ void WINAPI Entry(void)
     AssumeYes = HasArg(cmd, "y");
 
     if (HasArg(cmd, "?") || HasArg(cmd, "help")) {
-        Print("Usage: NT4Patch.exe [/install [/y] | /uninstall | /patchfile IN OUT]\r\n"
+        Print("Usage: PreBoot-2000-XP.exe [/install [/y] | /uninstall | /patchfile IN OUT]\r\n"
               "  (no options)       menu\r\n"
               "  /install           patch this PC's kernels and install the boot screen\r\n"
               "  /y                 if a kernel cannot be patched, install only the boot screen\r\n"

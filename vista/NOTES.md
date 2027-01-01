@@ -1,10 +1,14 @@
 # PreBoot: Vista, 7, 8.1, 10 and 11 version
 
 The whole project (this and the 2000/XP version) is called **PreBoot** (user, 2026-12-31).
+Programs renamed 2027-01-01 (user request): NT4Patch -> PreBoot-2000-XP, NT4Vista7 -> PreBoot-Vista-10-x86, NT4Vista7x64 ->
+PreBoot-Vista-11-x64. Only names and messages changed, the kernel code is the same. Source file names, the delivery folder
+`Desktop\NT4Style` and the `*_nt4orig` backups keep their names (uninstall looks for the backups). After the rename the three
+programs were only opened on Windows 11 x64 with UEFI, where each refuses; no VM test (user decision).
 
 NT 4 / NT 5.0-1773 boot, STOP, shutdown and hibernation screens for Vista, 7, 8.1 and 10, 32-bit and x64. Separate installers
-(`NT4Vista7.exe` for 32-bit, `NT4Vista7x64.exe` for x64, user decision 2026-12-31) from the 2000/XP
-`NT4Patch.exe` (user decision). The text is drawn by the **kernel**, as on 2000/XP (user decision);
+(`PreBoot-Vista-10-x86.exe` for 32-bit, `PreBoot-Vista-11-x64.exe` for x64, user decision 2026-12-31) from the 2000/XP
+`PreBoot-2000-XP.exe` (user decision). The text is drawn by the **kernel**, as on 2000/XP (user decision);
 bootvid only prints characters.
 
 - `kernel\` : `ntbsod6.c` (screens, based on `xp\ntbsod.c`), `bugnames.h` (292 NT STOP names, generated from
@@ -12,7 +16,7 @@ bootvid only prints characters.
 - `bootvid\` : ReactOS text-mode boot video driver, adapted for Vista/7 (copied from the user's Desktop folder
   `txtbootvid`). `build.cmd x86`. Partly GPL: credit ReactOS and always ship the source zip with the exe.
 - `installer\` : `nt4vista.c`, `ntpatch6.h` (C version of the patcher, byte-identical output),
-  `build-installer.ps1` -> `installer\out\NT4Vista7.exe`, `.iso`, `-bootvid-source.zip`. Delivered to
+  `build-installer.ps1` -> `installer\out\PreBoot-Vista-10-x86.exe`, `.iso`, `-bootvid-source.zip`. Delivered to
   `Desktop\NT4Style`.
 - `old\` : earlier version with the screens inside bootvid and an unmodified kernel. Not used.
 
@@ -59,7 +63,7 @@ Not tested: Vista SP1, real hardware, hard errors
 
 ## Vista RTM 6000 (tested 2026-12-30, both kernels, no code change needed)
 Install twice, boot banner, hibernate, resume, STOP 0xF4 after resume, shutdown screen, uninstall: all passed.
-Repeated with the combined NT4Vista7 build (non-PAE kernel). SP2 was not rerun with that build.
+Repeated with the combined PreBoot-Vista-10-x86 build (non-PAE kernel). SP2 was not rerun with that build.
 
 ## Windows 7 (builds 7600/7601 accepted, 7601 SP1 x86 tested 2026-12-30)
 Differences from Vista, all in `patch-kernel6.ps1` and `ntpatch6.h`:
@@ -83,7 +87,7 @@ Differences from Vista, all in `patch-kernel6.ps1` and `ntpatch6.h`:
 - The x64 kernels have the boot video driver **built in** and never load bootvid.dll. `bootvid\build.cmd x64` links ours
   without imports (`kernlink.c` has stand-ins), `build-blob.ps1 -Arch x64` appends it to the blob, and the kernel's own Vid*
   functions jump to it (`patch-kernel64.ps1`, C version `ntpatch64.h`, byte-identical). Only ntoskrnl.exe is replaced.
-- NT4Vista7x64.exe is a native 64-bit program, so it needs no 32-bit check. NT4Vista7.exe on x64 says to use the other one.
+- PreBoot-Vista-11-x64.exe is a native 64-bit program, so it needs no 32-bit check. PreBoot-Vista-10-x86.exe on x64 says to use the other one.
 - The installer leaves the boot loader and PatchGuard alone. With a stock boot loader a plain start stops with 0xc0000428
   and F8 > "Disable Driver Signature Enforcement" is needed at every start (tested on 7 and SP2). Resuming needs no F8.
 - Passed on all three: install, install again, boot banner, STOP with dump, shutdown screen, hibernate, resume. STOP after a
@@ -103,7 +107,7 @@ Differences from Vista, all in `patch-kernel6.ps1` and `ntpatch6.h`:
 - A VirtualBox disk speed limit set back to 0 makes the next boot hang; detach and reattach the disk.
 
 ## Windows 8.1 and 10, 32-bit (tested 2026-12-31: 9600.17415 and 19041.2965)
-In NT4Vista7.exe, own code path: `ntpatch8.h`, and `ntbsod6.c` compiled with `-DNT8` into a second blob (`kernel\out\nt8`), so
+In PreBoot-Vista-10-x86.exe, own code path: `ntpatch8.h`, and `ntbsod6.c` compiled with `-DNT8` into a second blob (`kernel\out\nt8`), so
 the Vista/7 kernels come out byte-identical to before. Same bootvid-nt6.dll, plus the export VidBitBltEx these kernels import.
 - One kernel (ntoskrnl.exe). It uses bootvid only when the loader passes no graphics screen; that test is patched to "none".
 - NOGUIBOOT is ignored, and so is BOOTLOGO, which bcdedit `quietboot` also adds: it tells bootvid not to set the mode.
@@ -120,7 +124,7 @@ the Vista/7 kernels come out byte-identical to before. Same bootvid-nt6.dll, plu
 - Not tested: other updates of 8.1/10, real hardware, UEFI, 8.0 (refused).
 
 ## Windows 8.1 and 10, 64-bit (tested 2026-12-31: 9600.17415 and 19041.2965)
-In NT4Vista7x64.exe: `ntpatch8x64.h`, `ntbsod6.c` compiled for x64 with `-DNT8` (`kernel\out\x64nt8`), and a real 64-bit
+In PreBoot-Vista-11-x64.exe: `ntpatch8x64.h`, `ntbsod6.c` compiled for x64 with `-DNT8` (`kernel\out\x64nt8`), and a real 64-bit
 bootvid (`bootvid\build.cmd x64dll`). These x64 kernels import bootvid.dll again, unlike Vista/7 x64, so the design is the 32-bit one.
 - One loop saves both rounds. The processor array's pointer is the next **8-byte aligned** field after the count: FCh -> 100h
   on 8.1, but 100h -> 108h on 10. Reading 104h gave a STOP 0x1E during the save.
@@ -140,7 +144,7 @@ bootvid (`bootvid\build.cmd x64dll`). These x64 kernels import bootvid.dll again
 - 10 x64 with its genuine boot loader and F8 starts fine (tested 2026-12-31).
 
 ## Windows 11, 64-bit (tested 2026-12-31: 26H2 build 26300.9457, kernel file 10.0.26100.9457)
-In NT4Vista7x64.exe: `ntpatch11x64.h`, and `ntbsod6.c` compiled with `-DNT11` (`kernel\out\x64nt11`, names BLOB11_*). bootvid is the
+In PreBoot-Vista-11-x64.exe: `ntpatch11x64.h`, and `ntbsod6.c` compiled with `-DNT11` (`kernel\out\x64nt11`, names BLOB11_*). bootvid is the
 x64dll one of 8.1/10. 24H2, 25H2 and 26H2 (26100, 26200, 26300) share one kernel; older Windows 11 is refused.
 - InbvDriverInitialize picks the screen with one call (loader's graphics screen, else bootvid). The call is patched to fail. Then it
   tells the **current** driver to stop using the screen, and that is bootvid already: no mode was set and no text came. That second
@@ -213,11 +217,11 @@ Since Windows 8 both text services print on a console of the graphics start-up s
 
 ## Wrong Windows version (user requests 2026-12-31)
 `WindowsFamily()` in `xp\installer\common.h` is shared by both patchers (RtlGetVersion, since GetVersionEx hides 8.1+).
-- NT4Vista7 on 2000/XP: "please run NT4Patch.exe". On x64 Vista to 11: "run NT4Vista7x64.exe" (tested on 11).
+- PreBoot-Vista-10-x86 on 2000/XP: "please run PreBoot-2000-XP.exe". On x64 Vista to 11: "run PreBoot-Vista-11-x64.exe" (tested on 11).
   On 8.0 and on builds of 10/11 that are not covered: says which versions are supported. Started by UEFI: see Windows 11.
-- NT4Patch on Vista and later: "please run NT4Vista7.exe (Vista, 7, 8, 10, 11)"; the user asked to name 8/10/11 as if
+- PreBoot-2000-XP on Vista and later: names both other programs (32-bit, 64-bit); the user asked to name 8/10/11 as if
   they were supported already.
-- NT4Vista7.exe is linked as subsystem 5.00, otherwise 2000/XP refuse to start it and never show the message.
+- PreBoot-Vista-10-x86.exe is linked as subsystem 5.00, otherwise 2000/XP refuse to start it and never show the message.
 - Tested on copies: 2000, XP, Vista, 7, 8.1 x86, 10 x64; after the 32/64 split again on XP and 8.1 x64 (both programs), and on 11. 8.0 not tested.
 - Final exe also patches the SP2 kernels byte-identical to `patch-kernel6.ps1`.
 - Rebuilding changes only timestamps in the exe and in bootvid.
@@ -230,4 +234,4 @@ Since Windows 8 both text services print on a console of the graphics start-up s
 
 ## Known issue in the 2000/XP code
 `xp\ntbsod.c` StackDump formats a 70-byte line into `buf[64]`. No visible effect in any test so far. Fixed here,
-NOT fixed in the shipped NT4Patch.exe. 2000/XP also still print the kernel's own text for the name line.
+NOT fixed in the shipped PreBoot-2000-XP.exe. 2000/XP also still print the kernel's own text for the name line.

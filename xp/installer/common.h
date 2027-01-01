@@ -1,5 +1,5 @@
 /*
- * Shared by NT4Style.exe (nt4style.c) and NT4Patch.exe (nt4patch.c): minimal Win32
+ * Shared by NT4Style.exe (nt4style.c) and PreBoot-2000-XP.exe (nt4patch.c): minimal Win32
  * declarations (no SDK/CRT), console and file helpers, Windows File Protection handling
  * and boot.ini editing. Everything is static; include once per program.
  */
@@ -343,9 +343,9 @@ static BOOL HasArg(const CHAR *cmd, const CHAR *arg)
 /* Which patcher this Windows needs, and its name (0 if unknown). Asks ntdll first, because
  * GetVersionEx calls Windows 8.1 and later "6.2". */
 #define FAMILY_OTHER   0
-#define FAMILY_2000XP  1        /* NT4Patch.exe */
-#define FAMILY_VISTA7  2        /* NT4Vista7.exe */
-#define FAMILY_8TO11   3        /* NT4Vista7.exe, once it supports them */
+#define FAMILY_2000XP  1        /* PreBoot-2000-XP.exe */
+#define FAMILY_VISTA7  2        /* PreBoot-Vista-10-x86.exe */
+#define FAMILY_8TO11   3        /* PreBoot-Vista-10-x86.exe, once it supports them */
 
 static DWORD WindowsBuild;      /* set by WindowsFamily */
 

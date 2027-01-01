@@ -1,4 +1,4 @@
-# NT4Patch.exe payload: the kernel-independent .ntbsod blob and one text-mode bootvid per OS.
+# PreBoot-2000-XP.exe payload: the kernel-independent .ntbsod blob and one text-mode bootvid per OS.
     .section .rdata,"dr"
     .p2align 4
     .globl _BlobData

@@ -1,14 +1,14 @@
 /*
- * NT4Vista7.exe (32-bit) and NT4Vista7x64.exe (64-bit) - NT 4 / NT 5.0-1773 style boot, STOP, shutdown and
+ * PreBoot-Vista-10-x86.exe (32-bit) and PreBoot-Vista-11-x64.exe (64-bit) - NT 4 / NT 5.0-1773 style boot, STOP, shutdown and
  * hibernation screens for Windows Vista, 7, 8.1, 10 and 11. Patches the PC's own kernels. 32-bit: ntoskrnl.exe and
  * ntkrnlpa.exe, and installs a text-mode boot video driver. 64-bit (built with NT4_X64): ntoskrnl.exe, which on
- * Vista and 7 gets the video driver built in, and on 8.1, 10 and 11 the driver file; a 64-bit program, so it cannot start on 32-bit Windows. NT4Vista7.exe does
+ * Vista and 7 gets the video driver built in, and on 8.1, 10 and 11 the driver file; a 64-bit program, so it cannot start on 32-bit Windows. PreBoot-Vista-10-x86.exe does
  * start on 64-bit Windows, and says to use the other one. The originals stay next to them as *_nt4orig.* (a name of our own, so that a *_original file from another mod is never touched)
  *
- *   NT4Vista7.exe                      menu
- *   NT4Vista7.exe /install [/y]        install (/y: do not ask)
- *   NT4Vista7.exe /uninstall           put the original files back
- *   NT4Vista7.exe /patchfile IN OUT    patch the kernel file IN into OUT (changes nothing else)
+ *   PreBoot-Vista-10-x86.exe                      menu
+ *   PreBoot-Vista-10-x86.exe /install [/y]        install (/y: do not ask)
+ *   PreBoot-Vista-10-x86.exe /uninstall           put the original files back
+ *   PreBoot-Vista-10-x86.exe /patchfile IN OUT    patch the kernel file IN into OUT (changes nothing else)
  *
  * The patched files are not signed by Microsoft. This program does not touch the boot
  * loader; a PC whose boot loader still checks signatures only starts with them through F8,
@@ -18,9 +18,9 @@
 #include "ntpatch6.h"
 
 #ifdef NT4_X64
-#define EXE "NT4Vista7x64.exe"
+#define EXE "PreBoot-Vista-11-x64.exe"
 #else
-#define EXE "NT4Vista7.exe"
+#define EXE "PreBoot-Vista-10-x86.exe"
 #endif
 extern const BYTE BootvidData[], BootvidDataEnd[];
 
@@ -283,7 +283,7 @@ static BOOL IsUefi(void)
     return get && get(&type) && type == 2;
 }
 
-/* Windows Vista or 7. NT4Vista7.exe: sets Is64 on x64. */
+/* Windows Vista or 7. PreBoot-Vista-10-x86.exe: sets Is64 on x64. */
 static BOOL IsVistaOr7(void)
 {
     OSVERSIONINFOA v;
@@ -304,9 +304,9 @@ void WINAPI Entry(void)
     int rc = 1, family; BOOL supported, Told = FALSE;
 
 #ifdef NT4_X64
-    Print("NT 4 Style for 64-bit Windows Vista, 7, 8.1, 10 and 11"
+    Print("PreBoot for 64-bit Windows Vista, 7, 8.1, 10 and 11"
 #else
-    Print("NT 4 Style for 32-bit Windows Vista, 7, 8.1 and 10"
+    Print("PreBoot for 32-bit Windows Vista, 7, 8.1 and 10"
 #endif
           "\r\nNT 4 / NT 5.0 build 1773 boot, STOP, shutdown and hibernation screens\r\n"
           "The boot video driver is based on ReactOS (GPL); see its source zip.\r\n\r\n");
@@ -318,7 +318,7 @@ void WINAPI Entry(void)
     if (family == FAMILY_8TO11 && Bits() && (IsNt8(WindowsBuild) || IsNt11(WindowsBuild))) supported = TRUE;
     if (supported && Is64) {
         Print("This PC runs the 64-bit version of "); Print(name); Print(". This patcher is only for the 32-bit version.\r\n"
-              "Please run the 64-bit version instead: NT4Vista7x64.exe\r\nNothing was changed.\r\n");
+              "Please run the 64-bit version instead: PreBoot-Vista-11-x64.exe\r\nNothing was changed.\r\n");
         supported = FALSE; Told = TRUE;
     }
 #endif
@@ -336,7 +336,7 @@ void WINAPI Entry(void)
                   "Nothing was changed.\r\n");
         } else if (family == FAMILY_2000XP) {
             Print("This PC runs "); Print(name); Print(". This patcher is only for Windows Vista and later.\r\n"
-                  "Please run the correct version instead: NT4Patch.exe (2000 and XP).\r\nNothing was changed.\r\n");
+                  "Please run the correct version instead: PreBoot-2000-XP.exe (2000 and XP).\r\nNothing was changed.\r\n");
         } else Print("This patcher does not support this version of Windows. Nothing was changed.\r\n");
     }
     if (!supported) {
