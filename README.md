@@ -16,13 +16,28 @@ build 1773): at startup, on a crash, at shutdown and while hibernating.
 
 ## Screenshots
 
-| Startup (Windows 7) | Hibernation (Windows 7) |
-| --- | --- |
-| ![Two lines of text: Windows version, processor and memory](docs/win7-boot.png) | ![Temporary hiber status, PopSave: 95%](docs/win7-hibernate.png) |
-| **Shutdown (Windows 7)** | **Disk check (Windows 8.1)** |
-| ![Temporary shutdown screen, the system may be powered off now](docs/win7-shutdown.png) | ![A small test shell, followed by Windows repairing drive C](docs/win81-check-disk.png) |
-| **STOP (Windows 2000)** | |
-| ![A Windows 2000 STOP screen in the style of NT 4](docs/win2000-stop.png) | |
+Every Windows version PreBoot was tested on, all from VirtualBox. Click a picture to see it full size.
+
+| Windows | Startup | STOP, 32-bit | STOP, 64-bit |
+| --- | --- | --- | --- |
+| **2000** | ![Windows 2000 startup text, with a disk check running](docs/win2000-boot.png) | ![Windows 2000 STOP screen](docs/win2000-stop.png) | No 64-bit version |
+| **XP SP3** | ![Windows XP startup text](docs/winxp-boot.png) | ![Windows XP STOP screen](docs/winxp-stop.png) | Not supported |
+| **Vista** | ![Windows Vista startup text](docs/vista-boot.png) | ![Windows Vista 32-bit STOP screen](docs/vista-stop-x86.png) | ![Windows Vista 64-bit STOP screen, PAGE_FAULT_IN_NONPAGED_AREA](docs/vista-stop-x64.png) |
+| **Vista SP2** | ![Windows Vista SP2 startup text](docs/vista-sp2-boot.png) | ![Windows Vista SP2 32-bit STOP screen](docs/vista-sp2-stop-x86.png) | ![Windows Vista SP2 64-bit STOP screen](docs/vista-sp2-stop-x64.png) |
+| **7 SP1** | ![Windows 7 startup text](docs/win7-boot.png) | ![Windows 7 32-bit STOP screen](docs/win7-stop-x86.png) | ![Windows 7 64-bit STOP screen](docs/win7-stop-x64.png) |
+| **8.1** | ![Windows 8.1 startup text](docs/win81-boot.png) | ![Windows 8.1 32-bit STOP screen](docs/win81-stop-x86.png) | ![Windows 8.1 64-bit STOP screen](docs/win81-stop-x64.png) |
+| **10** | ![Windows 10 startup text](docs/win10-boot.png) | ![Windows 10 32-bit STOP screen](docs/win10-stop-x86.png) | ![Windows 10 64-bit STOP screen](docs/win10-stop-x64.png) |
+| **11** | ![Windows 11 startup text](docs/win11-boot.png) | No 32-bit version | ![Windows 11 64-bit STOP screen](docs/win11-stop.png) |
+
+The crashes were forced for testing, except the one on 64-bit Vista without a service pack, which happened by itself
+in the virtual machine. Windows 10 and 11 can show a lower build number than `winver` does, because the kernel
+starts with its own number.
+
+Hibernation and shutdown look the same on every version:
+
+| Hibernation (Windows 7) | Shutdown (Windows 7) | Disk check (Windows 8.1) |
+| --- | --- | --- |
+| ![Temporary hiber status, PopSave: 95%](docs/win7-hibernate.png) | ![Temporary shutdown screen, the system may be powered off now](docs/win7-shutdown.png) | ![A small test shell, followed by Windows repairing drive C](docs/win81-check-disk.png) |
 
 ## What it does
 
