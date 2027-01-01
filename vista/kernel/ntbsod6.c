@@ -337,7 +337,7 @@ void * NTCAPI NtHiberPages(ULONG pages, const UCHAR *ctx)
 }
 
 #ifdef NT8
-/* Windows 8.1 and 10 draw their own STOP screen with a single call, report the crash dump as a percentage,
+/* Windows 8.0, 8.1 and 10 draw their own STOP screen with a single call, report the crash dump as a percentage,
  * and have no hibernation screen. They still have the boot video driver, which is used for all of it. */
 #define InbvInstallDisplayStringFilter(f) ((void (NTAPI *)(void *))KADDR(K_InbvInstallDisplayStringFilter))(f)
 static ULONG DumpState;     /* 0: not started, 1: writing, 2: done */
@@ -536,7 +536,7 @@ void * NTCAPI NtHiberStart8(void)
 #endif
 #define CPU_PAGES  0x38
 #define INFO_TOTAL 0x10
-#define CPU_ARRAY(count) (((count) + 4 + sizeof(void *) - 1) & ~(sizeof(void *) - 1))    /* aligned: FCh -> 100h in 8.1, 100h -> 108h in 10 */
+#define CPU_ARRAY(count) (((count) + 4 + sizeof(void *) - 1) & ~(sizeof(void *) - 1))    /* aligned: FCh -> 100h in 8.0 and 8.1, 100h -> 108h in 10, 108h -> 110h in 10240 */
 #else
 #define CPU_SIZE   0x70
 #define CPU_PAGES  0x28
@@ -585,7 +585,7 @@ __asm__(
     "    addq  $0x28, %rsp\n"
     "    jmp   *%rax\n"
     /* called instead of the poll function in the loop, which is the same for both rounds: context in rsi and
-     * "first round" in r15b (8.1), or r14 and r12b (10) */
+     * "first round" in r15b (8.0, 8.1, 10240), or r14 and r12b (10) */
     ".globl NtHiberPollEntry81\n"
     "NtHiberPollEntry81:\n"
     "    movq  %rsi, %rcx\n"
@@ -623,7 +623,7 @@ __asm__(
     "    call  NtHiberStart8\n"
     "    popl  %ecx\n"
     "    jmp   *%eax\n"
-    /* called instead of the poll function in the two loops, with the context in edi and ebx (8.1) or esi (10) */
+    /* called instead of the poll function in the two loops, with the context in edi and ebx (8.1, 10240) or esi (10) */
     ".globl NtHiberPollEntry81\n"
     "NtHiberPollEntry81:\n"
     "    pushl $0\n"
@@ -644,6 +644,19 @@ __asm__(
     "    pushl $1\n"
     "    pushl %esi\n"
     "1:  call  NtHiberPages8\n"
+    "    addl  $8, %esp\n"
+    "    jmp   *%eax\n"
+    /* 8.0 has one loop for both rounds: the context in edi, and the function's own argument is 1 in the first round.
+     * It is linked last, so that nothing moved for the other versions when it was added. */
+    ".section .tail,\"ax\",@progbits\n"
+    ".globl NtHiberPollEntry80\n"
+    "NtHiberPollEntry80:\n"
+    "    xorl  %eax, %eax\n"
+    "    cmpb  $0, 8(%ebp)\n"
+    "    sete  %al\n"
+    "    pushl %eax\n"
+    "    pushl %edi\n"
+    "    call  NtHiberPages8\n"
     "    addl  $8, %esp\n"
     "    jmp   *%eax\n"
     ".text\n");

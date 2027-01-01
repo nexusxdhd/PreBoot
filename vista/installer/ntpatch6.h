@@ -226,8 +226,12 @@ static void Checksum(PE *p, DWORD size)
     P32(p->opt + 64) = (DWORD)((c & 0xFFFF) + (c >> 16)) + size;
 }
 
-/* Windows 8.1, and Windows 10 versions 2004 to 22H2 */
-static BOOL IsNt8(DWORD build) { return build == 9600 || (build >= 19041 && build <= 19045); }
+/* Windows 8.1, Windows 10 versions 2004 to 22H2, and the two that were never started, only patched as files */
+static BOOL IsUntested(DWORD build) { return build == 9200 || build == 10240; }         /* Windows 8.0, and the first Windows 10 (1507) */
+static BOOL IsNt8(DWORD build) { return build == 9600 || (build >= 19041 && build <= 19045) || IsUntested(build); }
+
+/* Picks what differs between 8.0, 8.1, the first Windows 10 and Windows 10 2004 and later */
+#define BY_BUILD(w80, w81, w1507, w2004) (build == 9200 ? (w80) : build == 9600 ? (w81) : build == 10240 ? (w1507) : (w2004))
 
 /* Windows 11 versions 24H2 (26100), 25H2 (26200) and 26H2 (26300): the same kernel, 64-bit only */
 static BOOL IsNt11(DWORD build) { return build == 26100 || build == 26200 || build == 26300; }

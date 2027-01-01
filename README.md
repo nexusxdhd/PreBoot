@@ -47,21 +47,23 @@ Hibernation and shutdown look the same on every version:
   drivers and a stack dump, as on NT 4. Crash dumps are still written.
 - **Hibernation:** "Temporary hiber status" with a live percentage.
 - **Shutdown:** "The system may be powered off now". You only see it if the PC doesn't turn itself off.
-- **Disk check and other native programs:** on Windows 8.1, 10 and 11 their text shows on the same screen.
+- **Disk check and other native programs:** on Windows 8 and later their text shows on the same screen.
 
 ## Which program to use
 
 | Program | Windows | Tested in VirtualBox |
 | --- | --- | --- |
 | `PreBoot-2000-XP.exe` | 2000 and XP, 32-bit | 2000 without service pack, XP SP3 |
-| `PreBoot-Vista-10-x86.exe` | Vista, 7, 8.1 and 10, 32-bit | Vista without service pack and SP2, 7 SP1, 8.1, 10 version 2004 |
-| `PreBoot-Vista-11-x64.exe` | Vista, 7, 8.1, 10 and 11, 64-bit | The same versions, and 11 version 26H2 |
+| `PreBoot-Vista-10-x86.exe` | Vista, 7, 8, 8.1 and 10, 32-bit | Vista without service pack and SP2, 7 SP1, 8.1, 10 version 2004 |
+| `PreBoot-Vista-11-x64.exe` | Vista, 7, 8, 8.1, 10 and 11, 64-bit | The same versions, and 11 version 26H2 |
 
 - If you start the wrong one, it changes nothing and, where there is a right one, names it.
-- **Windows 10** has to be version 2004 to 22H2, and **Windows 11** version 24H2 to 26H2.
-- **Windows 8.1, 10 and 11 must start in legacy BIOS mode.** The screens need the VGA text mode, which UEFI
+- **Windows 10** has to be version 1507 (the first release) or 2004 to 22H2, and **Windows 11** version 24H2 to 26H2.
+- **Not tested: Windows 8 and Windows 10 version 1507.** Their original kernel files can be patched, and the result was
+  checked, but nobody has started Windows with them yet. The program says so before it installs.
+- **Windows 8 and later must start in legacy BIOS mode.** The screens need the VGA text mode, which UEFI
   doesn't have, so the program refuses to install there. Most Windows 11 PCs use UEFI.
-- **Not supported:** Windows 8.0, Server 2003 and Longhorn.
+- **Not supported:** Server 2003 and Longhorn.
 - **Real hardware:** one PC so far, with 64-bit Windows 7. It works there, STOP screens included.
 
 If an update has changed the kernel so that PreBoot doesn't recognise it, the program says so and changes nothing.
@@ -88,18 +90,18 @@ A patched kernel no longer has Microsoft's signature, and PreBoot doesn't touch 
 check this, but later versions do:
 
 - **Vista and 7:** press F8 at **every** start and choose **Disable Driver Signature Enforcement**.
-- **8.1, 10 and 11:** hold Shift and click Restart, then choose Troubleshoot, Advanced options, Startup Settings,
+- **8 and later:** hold Shift and click Restart, then choose Troubleshoot, Advanced options, Startup Settings,
   Restart, and press **7**. To get the F8 menu instead, run this once as administrator:
 
   ```
   bcdedit /set {default} bootmenupolicy legacy
   ```
 
-If you forget it on 8.1, 10 or 11, Automatic Repair may put the original kernel back.
+If you forget it on 8 or later, Automatic Repair may put the original kernel back.
 
 ### Good to know
 
-- With **fast startup** on, shutting down Windows 8.1 or later shows the hibernation screen, and the next start
+- With **fast startup** on, shutting down Windows 8 or later shows the hibernation screen, and the next start
   has no startup text.
 - After a disk check repairs drive C, Windows restarts by itself. Signature enforcement has to be turned off
   again for that start too.

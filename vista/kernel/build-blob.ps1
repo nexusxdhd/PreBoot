@@ -25,7 +25,7 @@ function Link-Blob([int64]$base, [string]$file, [string]$fmt) {
 @"
 SECTIONS {
   . = 0x$('{0:X}' -f $base);
-  .ntbsod : { *(.text.entry) *(.text*) *(.rodata*) *(.data*) *(.got*) *(.bss*) *(COMMON) }
+  .ntbsod : { *(.text.entry) *(.text*) *(.rodata*) *(.data*) *(.got*) *(.bss*) *(COMMON) *(.tail) }
   /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) *(.dynamic) *(.dynsym) *(.dynstr) *(.hash) *(.gnu.hash) }
 }
 "@ | Set-Content -Encoding ascii $lds
@@ -89,7 +89,8 @@ $(if ($Nt8) { "#define BLOB_OFF_STOP          0x$('{0:X}' -f $sym.NtBsodEntry8)
 #define BLOB_OFF_POLL10        0x$('{0:X}' -f $sym.NtHiberPollEntry10)" })
 $(if ($Nt11) { "#define BLOB_OFF_WRITEDUMP     0x$('{0:X}' -f $sym.NtWriteDump11)" })
 $(if ($Nt8 -and -not $x64) { "#define BLOB_OFF_POLL81B       0x$('{0:X}' -f $sym.NtHiberPollEntry81B)
-#define BLOB_OFF_POLL10B       0x$('{0:X}' -f $sym.NtHiberPollEntry10B)" })
+#define BLOB_OFF_POLL10B       0x$('{0:X}' -f $sym.NtHiberPollEntry10B)
+#define BLOB_OFF_POLL80        0x$('{0:X}' -f $sym.NtHiberPollEntry80)" })
 $(if ($x64 -and -not $Nt8) { "#define BLOB_OFF_VID_INIT       0x$('{0:X}' -f $sym.VidInitialize)
 #define BLOB_OFF_VID_RESET      0x$('{0:X}' -f $sym.VidResetDisplay)
 #define BLOB_OFF_VID_STRING     0x$('{0:X}' -f $sym.VidDisplayString)

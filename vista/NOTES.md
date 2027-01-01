@@ -1,4 +1,4 @@
-# PreBoot: Vista, 7, 8.1, 10 and 11 version
+# PreBoot: Vista, 7, 8, 8.1, 10 and 11 version
 
 The whole project (this and the 2000/XP version) is called **PreBoot** (user, 2026-12-31).
 Programs renamed 2027-01-01 (user request): NT4Patch -> PreBoot-2000-XP, NT4Vista7 -> PreBoot-Vista-10-x86, NT4Vista7x64 ->
@@ -119,9 +119,23 @@ the Vista/7 kernels come out byte-identical to before. Same bootvid-nt6.dll, plu
 - Memory is saved in two rounds (all processors, then one); the percentage counts pages over both.
 - Passed on both: install, install again, banner (also quiet boot, 2 CPUs), shutdown, hibernate and resume twice, STOP with
   dump, STOP after a resume, uninstall (files and permissions identical). Vista RTM and 7 rechecked with the new bootvid.
-- Accepted builds: 9600 and 19041-19045; an update whose code differs is refused and nothing is changed.
+- Accepted builds: 9600 and 19041-19045, plus 9200 and 10240 (untested, see below); an update whose code differs is refused and nothing is changed.
 - Fast startup shuts down through hibernation: it shows the hibernation screen, and the next start has no banner.
-- Not tested: other updates of 8.1/10, real hardware, UEFI, 8.0 (refused).
+- Not tested: other updates of 8.1/10, real hardware, UEFI.
+
+## Windows 8.0 and Windows 10 RTM (9200, 10240): patched as files only, NEVER STARTED (2027-01-01)
+User: "8.0 should patch but untest same with 10rtm". Both programs accept them and say NOT TESTED before installing (`IsUntested`).
+Done from the genuine 6.2.9200.16384 and 10.0.10240.16384 kernels, x86 and x64: every changed place disassembled before and
+after, and every address in the blob checked. Later updates of the two may be refused.
+- 10240 is mostly 8.1's code with 10's larger hibernation context: processor count at A8h (x86) / 108h (x64), second round's map at
+  20h, otherwise 8.1's loops and registers. It has no Pad sections or 2 MB pages, so no Pad5 (19041 and later only).
+- 9200 x64 is close to 8.1 (registers swapped in the boot code: bl = 0, dil = 1).
+- 9200 x86 differs more, because its internal functions take their arguments on the stack: the STOP call's `push eax` becomes a nop,
+  and the two text services' calls load ecx instead. It saves memory in one function with one loop for both rounds, with
+  the round in its own argument, hence `NtHiberPollEntry80`. That hook is linked last (`.tail`), so the rest of the blob is
+  byte-identical to before.
+- The other kernels: Vista, 7, 8.1 x64, 10 x64 and 11 come out byte-identical to before; 8.1 x86 and 10 x86 differ only by that
+  unused hook at the end, the section's size in the header, and the checksum.
 
 ## Windows 8.1 and 10, 64-bit (tested 2026-12-31: 9600.17415 and 19041.2965)
 In PreBoot-Vista-11-x64.exe: `ntpatch8x64.h`, `ntbsod6.c` compiled for x64 with `-DNT8` (`kernel\out\x64nt8`), and a real 64-bit
@@ -218,7 +232,7 @@ Since Windows 8 both text services print on a console of the graphics start-up s
 ## Wrong Windows version (user requests 2026-12-31)
 `WindowsFamily()` in `xp\installer\common.h` is shared by both patchers (RtlGetVersion, since GetVersionEx hides 8.1+).
 - PreBoot-Vista-10-x86 on 2000/XP: "please run PreBoot-2000-XP.exe". On x64 Vista to 11: "run PreBoot-Vista-11-x64.exe" (tested on 11).
-  On 8.0 and on builds of 10/11 that are not covered: says which versions are supported. Started by UEFI: see Windows 11.
+  On builds of 10/11 that are not covered: says which versions are supported. Started by UEFI: see Windows 11.
 - PreBoot-2000-XP on Vista and later: names both other programs (32-bit, 64-bit); the user asked to name 8/10/11 as if
   they were supported already.
 - PreBoot-Vista-10-x86.exe is linked as subsystem 5.00, otherwise 2000/XP refuse to start it and never show the message.

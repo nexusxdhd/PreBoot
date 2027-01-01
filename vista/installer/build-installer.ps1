@@ -1,4 +1,4 @@
-# Builds PreBoot-Vista-10-x86.exe (32-bit Windows Vista, 7, 8.1 and 10) and PreBoot-Vista-11-x64.exe (64-bit), separate from the 2000/XP
+# Builds PreBoot-Vista-10-x86.exe (32-bit Windows Vista, 7, 8, 8.1 and 10) and PreBoot-Vista-11-x64.exe (64-bit), separate from the 2000/XP
 # PreBoot-2000-XP.exe, and an .iso of each, plus the source of the GPL boot video driver that has to go with it.
 param([string]$OutDir = "$PSScriptRoot\out")
 $ErrorActionPreference = 'Stop'
@@ -9,7 +9,7 @@ $obj   = "$PSScriptRoot\obj"
 New-Item -ItemType Directory -Force $obj, $OutDir | Out-Null
 
 foreach ($a in 'x86', 'x64') {
-    & "$vista\kernel\build-blob.ps1" -Arch $a -Nt8 | Out-Null    # Windows 8.1 and 10
+    & "$vista\kernel\build-blob.ps1" -Arch $a -Nt8 | Out-Null    # Windows 8, 8.1 and 10
     & "$vista\kernel\build-blob.ps1" -Arch $a | Out-Null         # Vista and 7; x64: with the video driver
 }
 & "$vista\kernel\build-blob.ps1" -Arch x64 -Nt11 | Out-Null       # Windows 11

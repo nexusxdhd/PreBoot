@@ -1,8 +1,8 @@
 /*
  * PreBoot-Vista-10-x86.exe (32-bit) and PreBoot-Vista-11-x64.exe (64-bit) - NT 4 / NT 5.0-1773 style boot, STOP, shutdown and
- * hibernation screens for Windows Vista, 7, 8.1, 10 and 11. Patches the PC's own kernels. 32-bit: ntoskrnl.exe and
+ * hibernation screens for Windows Vista, 7, 8, 8.1, 10 and 11. Patches the PC's own kernels. 32-bit: ntoskrnl.exe and
  * ntkrnlpa.exe, and installs a text-mode boot video driver. 64-bit (built with NT4_X64): ntoskrnl.exe, which on
- * Vista and 7 gets the video driver built in, and on 8.1, 10 and 11 the driver file; a 64-bit program, so it cannot start on 32-bit Windows. PreBoot-Vista-10-x86.exe does
+ * Vista and 7 gets the video driver built in, and on 8 and later the driver file; a 64-bit program, so it cannot start on 32-bit Windows. PreBoot-Vista-10-x86.exe does
  * start on 64-bit Windows, and says to use the other one. The originals stay next to them as *_nt4orig.* (a name of our own, so that a *_original file from another mod is never touched)
  *
  *   PreBoot-Vista-10-x86.exe                      menu
@@ -39,7 +39,7 @@ IMP BOOL WINAPI ConvertStringSecurityDescriptorToSecurityDescriptorA(const CHAR 
 #ifdef NT4_X64
 static const CHAR *Files[] = { "ntoskrnl.exe", "bootvid.dll" };
 #define NFILES   2
-#define BOOTVID  1              /* 8.1, 10 and 11 only: Vista's and 7's x64 kernels never load bootvid.dll */
+#define BOOTVID  1              /* 8 and later only: Vista's and 7's x64 kernels never load bootvid.dll */
 #else
 static const CHAR *Files[] = { "ntoskrnl.exe", "ntkrnlpa.exe", "bootvid.dll" };
 #define NFILES   3
@@ -210,6 +210,9 @@ static int Install(void)
         Print(" can be patched\r\n");
     }
 
+    if (IsUntested(WindowsBuild))
+        Print("\r\n  NOT TESTED: nobody has started this version of Windows with the patch yet. Only the patching\r\n"
+              "  of its files was checked. Have a way to put the original files back.\r\n");
     if (!AssumeYes) {
         if (IsNt8(WindowsBuild) || IsNt11(WindowsBuild))
         Print("\r\n  WARNING: the patched files are not signed by Microsoft. Unless this PC's boot loader\r\n"
@@ -304,9 +307,9 @@ void WINAPI Entry(void)
     int rc = 1, family; BOOL supported, Told = FALSE;
 
 #ifdef NT4_X64
-    Print("PreBoot for 64-bit Windows Vista, 7, 8.1, 10 and 11"
+    Print("PreBoot for 64-bit Windows Vista, 7, 8, 8.1, 10 and 11"
 #else
-    Print("PreBoot for 32-bit Windows Vista, 7, 8.1 and 10"
+    Print("PreBoot for 32-bit Windows Vista, 7, 8, 8.1 and 10"
 #endif
           "\r\nNT 4 / NT 5.0 build 1773 boot, STOP, shutdown and hibernation screens\r\n"
           "The boot video driver is based on ReactOS (GPL); see its source zip.\r\n\r\n");
@@ -332,7 +335,8 @@ void WINAPI Entry(void)
         if (family == FAMILY_8TO11) {
             Print("This PC runs "); Print(name);
             Print(", and this version of it is not supported.\r\n"
-                  "Supported are Windows 8.1, Windows 10 versions 2004 to 22H2 and Windows 11 versions 24H2 to 26H2.\r\n"
+                  "Supported are Windows 8 and 8.1, Windows 10 versions 1507 and 2004 to 22H2, and Windows 11 versions\r\n"
+                  "24H2 to 26H2.\r\n"
                   "Nothing was changed.\r\n");
         } else if (family == FAMILY_2000XP) {
             Print("This PC runs "); Print(name); Print(". This patcher is only for Windows Vista and later.\r\n"
