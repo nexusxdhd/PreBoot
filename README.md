@@ -7,10 +7,14 @@
 > PreBoot replaces the Windows kernel file with a patched copy. If something goes wrong, Windows may not
 > start. Use it in a virtual machine or on a PC you can afford to reinstall.
 
-# PreBoot
+# PreBoot: Windows NT 4 style boot screen and BSOD for Windows 2000 to 11
 
-Gives Windows 2000 to Windows 11 the blue text screens of Windows NT 4 and early Windows 2000 builds (NT 5.0
-build 1773): at startup, on a crash, at shutdown and while hibernating.
+PreBoot is a mod that gives Windows 2000, XP, Vista, 7, 8, 8.1, 10 and 11 the blue text screens of Windows NT 4.0 and
+early Windows 2000 builds (NT 5.0 build 1773). It replaces the boot logo with the classic text boot screen, and the
+blue screen of death (BSOD) with the old STOP screen. Shutdown and hibernation get their text screens back too.
+
+**[Download the latest release](https://github.com/nexusxdhd/PreBoot/releases/latest)**, and see
+[which program to use](#which-program-to-use).
 
 ![A Windows 11 STOP screen in the style of NT 4, with driver list and stack dump](docs/win11-stop.png)
 
@@ -141,10 +145,10 @@ Then run these in PowerShell:
 
 ```powershell
 .\vista\installer\build-installer.ps1
-.\xp\installer\build-installer.ps1 -OutDir "$PWD\xp\out\installer-out"
+.\xp\installer\build-installer.ps1
 ```
 
-The first puts its programs in `vista\installer\out`. Both also make an ISO of each program for virtual
+The first puts its programs in `vista\installer\out`, the second in `xp\out\installer-out`. Both also make an ISO of each program for virtual
 machines. No Microsoft files are included in this repository.
 
 ## Credits

@@ -124,7 +124,7 @@ the Vista/7 kernels come out byte-identical to before. Same bootvid-nt6.dll, plu
 - Not tested: other updates of 8.1/10, real hardware, UEFI.
 
 ## Windows 8.0 and Windows 10 RTM (9200, 10240): patched as files only, NEVER STARTED (2027-01-01)
-User: "8.0 should patch but untest same with 10rtm". Both programs accept them and say NOT TESTED before installing (`IsUntested`).
+Both programs accept them and say NOT TESTED before installing (`IsUntested`).
 Done from the genuine 6.2.9200.16384 and 10.0.10240.16384 kernels, x86 and x64: every changed place disassembled before and
 after, and every address in the blob checked. Later updates of the two may be refused.
 - 10240 is mostly 8.1's code with 10's larger hibernation context: processor count at A8h (x86) / 108h (x64), second round's map at
