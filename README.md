@@ -1,0 +1,139 @@
+> [!NOTE]
+> **Built with [Claude Code](https://claude.com/claude-code).** The code in this repository was written by
+> Claude, Anthropic's AI coding tool, directed and tested along the way by
+> [@nexusxdhd](https://github.com/nexusxdhd). Almost all testing was done in VirtualBox.
+
+> [!WARNING]
+> PreBoot replaces the Windows kernel file with a patched copy. If something goes wrong, Windows may not
+> start. Use it in a virtual machine or on a PC you can afford to reinstall.
+
+# PreBoot
+
+Gives Windows 2000 to Windows 11 the blue text screens of Windows NT 4 and early Windows 2000 builds (NT 5.0
+build 1773): at startup, on a crash, at shutdown and while hibernating.
+
+![A Windows 11 STOP screen in the style of NT 4, with driver list and stack dump](docs/win11-stop.png)
+
+## Screenshots
+
+| Startup (Windows 7) | Hibernation (Windows 7) |
+| --- | --- |
+| ![Two lines of text: Windows version, processor and memory](docs/win7-boot.png) | ![Temporary hiber status, PopSave: 95%](docs/win7-hibernate.png) |
+| **Shutdown (Windows 7)** | **Disk check (Windows 8.1)** |
+| ![Temporary shutdown screen, the system may be powered off now](docs/win7-shutdown.png) | ![A small test shell, followed by Windows repairing drive C](docs/win81-check-disk.png) |
+| **STOP (Windows 2000)** | |
+| ![A Windows 2000 STOP screen in the style of NT 4](docs/win2000-stop.png) | |
+
+## What it does
+
+- **Startup:** the version, processor and memory lines in text mode instead of the logo. They always show, with
+  no boot options needed.
+- **STOP screen:** the code, the processor line, the list of loaded drivers and a stack dump, as on NT 4. From
+  Vista on, the error also gets its NT name, such as `MANUALLY_INITIATED_CRASH`. Crash dumps are still written.
+- **Hibernation:** "Temporary hiber status" with a live percentage.
+- **Shutdown:** "The system may be powered off now". You only see it if the PC doesn't turn itself off.
+- **Disk check and other native programs:** on Windows 8.1, 10 and 11 their text shows on the same screen.
+
+## Which program to use
+
+| Program | Windows | Tested in VirtualBox |
+| --- | --- | --- |
+| `PreBoot-2000-XP.exe` | 2000 and XP, 32-bit | 2000 without service pack, XP SP3 |
+| `PreBoot-Vista-10-x86.exe` | Vista, 7, 8.1 and 10, 32-bit | Vista without service pack and SP2, 7 SP1, 8.1, 10 version 2004 |
+| `PreBoot-Vista-11-x64.exe` | Vista, 7, 8.1, 10 and 11, 64-bit | The same versions, and 11 version 26H2 |
+
+- If you start the wrong one, it changes nothing and, where there is a right one, names it.
+- **Windows 10** has to be version 2004 to 22H2, and **Windows 11** version 24H2 to 26H2.
+- **Windows 8.1, 10 and 11 must start in legacy BIOS mode.** The screens need the VGA text mode, which UEFI
+  doesn't have, so the program refuses to install there. Most Windows 11 PCs use UEFI.
+- **Not supported:** Windows 8.0, Server 2003 and Longhorn.
+- **Real hardware:** one PC so far, with 64-bit Windows 7. It works there, STOP screens included.
+
+If an update has changed the kernel so that PreBoot doesn't recognise it, the program says so and changes nothing.
+On 2000 and XP it then offers to install only the startup screen.
+
+## Installing
+
+Run the program as administrator and choose **1** to install or **2** to uninstall, then restart. From a command
+prompt:
+
+```
+PreBoot-Vista-11-x64.exe /install [/y]        install (/y: don't ask)
+PreBoot-Vista-11-x64.exe /uninstall           put the original files back
+PreBoot-Vista-11-x64.exe /patchfile IN OUT    patch a copy of a kernel file, nothing else
+```
+
+The original files stay in `System32`, as `*_nt4orig.*` on Vista and later and `*_original.*` on 2000 and XP. On 2000
+and XP, PreBoot also adds `/sos` to `boot.ini`, and `/y` means something else: if a kernel can't be patched, install
+only the startup screen without asking.
+
+### Vista and later: turn off signature enforcement at every start
+
+A patched kernel no longer has Microsoft's signature, and PreBoot doesn't touch the boot loader. 2000 and XP don't
+check this, but later versions do:
+
+- **Vista and 7:** press F8 at **every** start and choose **Disable Driver Signature Enforcement**.
+- **8.1, 10 and 11:** hold Shift and click Restart, then choose Troubleshoot, Advanced options, Startup Settings,
+  Restart, and press **7**. To get the F8 menu instead, run this once as administrator:
+
+  ```
+  bcdedit /set {default} bootmenupolicy legacy
+  ```
+
+If you forget it on 8.1, 10 or 11, Automatic Repair may put the original kernel back.
+
+### Good to know
+
+- With **fast startup** on, shutting down Windows 8.1 or later shows the hibernation screen, and the next start
+  has no startup text.
+- After a disk check repairs drive C, Windows restarts by itself. Signature enforcement has to be turned off
+  again for that start too.
+- The "Resuming Windows" screen isn't changed.
+
+## How it works
+
+PreBoot finds the places to change in the PC's own kernel by their code patterns, adds a section with its own
+screen code, and redirects the kernel to it. The kernel draws the screens; the boot video driver only puts
+characters on the screen in text mode.
+
+| Folder | What it is |
+| --- | --- |
+| `xp/` | Screen code and startup driver for XP, and the installer for 2000 and XP |
+| `2k/` | The startup driver for 2000, and the scripts that find the places to patch |
+| `vista/kernel/` | Screen code for Vista to 11 |
+| `vista/bootvid/` | Text-mode boot video driver for Vista to 11, based on ReactOS |
+| `vista/installer/` | The 32-bit and 64-bit installers, with a patcher for each kernel family |
+| `vista/test/nsh/` | A small native shell used for testing |
+| `vista/old/` | An earlier design, not used |
+
+[`2k/NOTES.md`](2k/NOTES.md) and [`vista/NOTES.md`](vista/NOTES.md) have the details: what was patched and why,
+what was tested, and what wasn't.
+
+## Building
+
+You need these on Windows, in the folders the scripts expect:
+
+| What | Where |
+| --- | --- |
+| LLVM | `C:\Program Files\LLVM` |
+| Windows Driver Kit 7.1 (for Vista to 11) | `C:\WinDDK\7600.16385.1` |
+| Visual Studio 2026 Build Tools (for Vista to 11) | The default folder; its path is in `vista\bootvid\build.cmd` |
+| `bootvid.dll` from your own Windows 2000 (for 2000 and XP) | `2k\orig\2k-bootvid.dll` |
+
+Then run these in PowerShell:
+
+```powershell
+.\vista\installer\build-installer.ps1
+.\xp\installer\build-installer.ps1 -OutDir "$PWD\xp\out\installer-out"
+```
+
+The first puts its programs in `vista\installer\out`. Both also make an ISO of each program for virtual
+machines. No Microsoft files are included in this repository.
+
+## Credits
+
+The boot video driver in `vista/bootvid` is based on the one from [ReactOS](https://reactos.org/). Parts of it are
+under the GPL 2, see [`COPYING-GPL2.txt`](vista/bootvid/COPYING-GPL2.txt). If you pass on the Vista to 11
+programs, include its source zip, which the build makes.
+
+PreBoot isn't made or endorsed by Microsoft.
