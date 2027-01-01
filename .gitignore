@@ -1,0 +1,14 @@
+# Build output: run the build scripts
+out/
+obj/
+*.obj
+*.lib
+*.dll
+# Small import library both bootvid builds (2k and xp) link with; no script makes it
+!xp/ntoskrnl.lib
+
+# Original Microsoft files the scripts patch or compare against: not ours to distribute
+orig/
+
+# Raw screenshots from the VM tests
+shots/

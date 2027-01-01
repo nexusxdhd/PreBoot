@@ -1,0 +1,2 @@
+# Keep every file byte for byte (build.cmd needs CRLF, the source zip is made from these files)
+* -text

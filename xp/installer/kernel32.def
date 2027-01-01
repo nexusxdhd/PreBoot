@@ -1,0 +1,23 @@
+LIBRARY kernel32.dll
+EXPORTS
+CloseHandle@4
+CopyFileA@12
+CreateDirectoryA@8
+CreateFileA@28
+DeleteFileA@4
+ExitProcess@4
+GetCommandLineA@0
+GetEnvironmentVariableA@12
+GetFileAttributesA@4
+GetFileSize@8
+GetLastError@0
+GetStdHandle@4
+GetVersionExA@4
+GetWindowsDirectoryA@8
+GetProcAddress@8
+LoadLibraryA@4
+MoveFileExA@12
+ReadFile@20
+SetFileAttributesA@8
+VirtualAlloc@16
+WriteFile@20

@@ -1,0 +1,15 @@
+#include <windows.h>
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 6,1,0,0
+PRODUCTVERSION 6,1,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+BEGIN
+ BLOCK "StringFileInfo" BEGIN BLOCK "040904B0" BEGIN
+  VALUE "FileDescription", "NT 4 Style Text Boot Driver, based on ReactOS\0"
+  VALUE "InternalName", "txtbootvid\0"
+  VALUE "OriginalFilename", "txtbootvid.dll\0"
+  VALUE "ProductName", "NT 4 Style\0"
+ END END
+ BLOCK "VarFileInfo" BEGIN VALUE "Translation", 0x409, 1200 END
+END
